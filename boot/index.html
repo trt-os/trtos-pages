@@ -1,0 +1,77 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>trtos</title>
+<body>
+<script>
+// Stage 0. Designed never to change: it knows three IDB names and nothing about trtos.
+(async () => {
+  const self = document.currentScript;
+  const DB = 'trtos_boot_db', STORE = 'trtos_boot_store', STUB = 'trtos_boot_stub';
+  const TIMEOUT = 15000;
+  const db = await new Promise((ok, no) => {
+    const r = indexedDB.open(DB, 1);
+    r.onupgradeneeded = () => r.result.createObjectStore(STORE);
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => no(r.error);
+  });
+  const tx = (mode, fn) => new Promise((ok, no) => {
+    const t = db.transaction(STORE, mode), r = fn(t.objectStore(STORE));
+    t.oncomplete = () => ok(r && r.result);
+    t.onabort = t.onerror = () => no(t.error);
+  });
+
+  function untar(buf) {
+    const b = new Uint8Array(buf), files = [];
+    const str = (o, n) => new TextDecoder().decode(b.subarray(o, o + n)).split('\0')[0];
+    for (let o = 0; o + 512 <= b.length && b[o];) {
+      let sum = 0;
+      for (let i = 0; i < 512; i++) sum += i >= 148 && i < 156 ? 32 : b[o + i];
+      if (sum !== parseInt(str(o + 148, 8), 8)) throw Error('not a valid tar');
+      const size = parseInt(str(o + 124, 12), 8), type = str(o + 156, 1);
+      const name = str(o, 100).replace(/^\.\//, '');
+      if (o + 512 + size > b.length) throw Error('truncated tar');
+      if (type === '' || type === '0') {
+        if (!name || name.includes('/')) throw Error('boot tar must be flat: ' + name);
+        files.push([name, b.slice(o + 512, o + 512 + size)]);
+      }
+      o += 512 + Math.ceil(size / 512) * 512;
+    }
+    if (!files.length) throw Error('tar has no files');
+    return files;
+  }
+
+  function installer(message) {
+    const p = document.createElement('p'), input = document.createElement('input');
+    p.textContent = message + ' Choose or drop the trtos boot tar.';
+    input.type = 'file';
+    document.body.replaceChildren(p, input);
+    const install = async file => {
+      try {
+        const files = untar(await file.arrayBuffer());
+        await tx('readwrite', s => files.forEach(([k, v]) => s.put(v, k)));
+        location.replace(location.pathname);
+      } catch (e) { p.textContent = 'Install failed: ' + e.message; }
+    };
+    input.onchange = () => install(input.files[0]);
+    ondragover = e => e.preventDefault();
+    ondrop = e => { e.preventDefault(); install(e.dataTransfer.files[0]); };
+  }
+
+  if (new URLSearchParams(location.search).has('trtos_reset')) await tx('readwrite', s => s.delete(STUB));
+  const code = await tx('readonly', s => s.get(STUB));
+  if (!code) return installer('No boot stub installed.');
+  let timer;
+  try {
+    const AsyncFunction = (async () => {}).constructor;
+    const run = new AsyncFunction(new TextDecoder().decode(code));
+    await Promise.race([run(), new Promise((_, no) => {
+      timer = setTimeout(() => no(Error('boot stub timed out')), TIMEOUT);
+    })]);
+    self.remove();
+  } catch (e) {
+    console.error('trtos_boot:', e);
+    await tx('readwrite', s => s.delete(STUB));
+    installer('Boot stub failed and was removed: ' + e.message + '.');
+  } finally { clearTimeout(timer); }
+})();
+</script>
