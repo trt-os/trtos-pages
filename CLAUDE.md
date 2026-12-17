@@ -12,7 +12,7 @@ The project is entirely AI-written and AI-maintained. Code need only be clear to
 ## Rules
 - Library-based: split by responsibility, no large files, no pointlessly tiny ones.
 - Anything global (IDB names, message types, element ids, URL params, window events, C imports/exports, macros) starts with `trtos_` / `TRTOS_`. Prefer no globals at all.
-- No CSS or styling in `boot/`. `boot/index.html` is meant never to change.
+- No CSS or styling in `boot/` (the display driver styles its own canvas). `boot/index.html` is meant never to change.
 - Stored scripts have no `import`: each file is the body of an async function with one argument, returning its exports.
 - `boot/` is in this repo but is not part of the OS; don't call it the OS.
 
