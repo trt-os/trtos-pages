@@ -20,13 +20,15 @@ The project is entirely AI-written and AI-maintained. Code need only be clear to
 | task | doc |
 |---|---|
 | HTML, install, recovery menu, rootfs install | `docs/boot.md` |
-| kernel, processes, devices, adding a syscall | `docs/kernel.md` |
+| kernel, modules, processes, devices, adding a syscall | `docs/kernel.md` |
+| files, mounts, on-disk format | `docs/fs.md` |
 | syscall numbers, errno, constants | `docs/abi.md` |
 | programs, init, rootfs layout | `docs/userland.md` |
 
 ## Commands
     git config core.hooksPath tools/hooks   # once per clone
-    python3 tools/build.py                  # dist/*.tar (clang + wasm-ld)
+    python3 tools/build.py                  # dist/*.tar (clang + wasm-ld + node)
+    node tools/test_fs.mjs                  # filesystem unit + crash tests
     python3 tools/serve.py                  # http://localhost:8000/
     python3 tools/test_boot.py              # end to end (python playwright + chromium)
     python3 tools/check_docs.py
