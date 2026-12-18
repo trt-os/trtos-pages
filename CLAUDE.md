@@ -24,6 +24,7 @@ The project is entirely AI-written and AI-maintained. Code need only be clear to
 | files, mounts, on-disk format | `docs/fs.md` |
 | syscall numbers, errno, constants | `docs/abi.md` |
 | programs, init, rootfs layout | `docs/userland.md` |
+| window manager, window protocol, GUI clients | `docs/wm.md` |
 
 ## Commands
     git config core.hooksPath tools/hooks   # once per clone
