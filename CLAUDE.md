@@ -1,5 +1,5 @@
-# trtos
-General documentation and the initial html page of trtos. Part of trtos (a Unix-like OS inside Chromium), see https://github.com/trt-os/trtos for the overview and the list of repos.
+# trtos-pages
+General documentation, the initial html page of trtos and its GitHub Pages hosting (`index.html` + `sw.js`). Replaces `trt-os/trtos`, which is archived. Part of trtos (a Unix-like OS inside Chromium), see https://github.com/trt-os/trtos-pages for the overview and the list of repos.
 The project is entirely AI-written and AI-maintained. Code need only be clear to an AI session; don't overcomplicate it.
 
 ## Docs must never go stale
@@ -11,6 +11,7 @@ The project is entirely AI-written and AI-maintained. Code need only be clear to
 ## Rules
 - Branches: `main` is finished work, `dev` is unfinished work; open a PR dev to main only when the checks pass.
 - `boot/index.html` is meant never to change; no CSS or styling in it.
+- GitHub Pages publishes the root of `main` at https://trt-os.github.io/trtos-pages/. `index.html` and `sw.js` there are the Pages entry; they never edit `boot/index.html`.
 
 ## Commands
     git config core.hooksPath tools/hooks   # once per clone
