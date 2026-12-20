@@ -1,4 +1,4 @@
-covers: `boot/index.html` `tools/serve.py`
+covers: `boot/index.html` `tools/serve.py` `index.html` `sw.js` `.nojekyll`
 
 # trtos
 Unix-like OS inside Chromium: a JS kernel, C compiled to wasm for userland, a canvas framebuffer and a window manager. This repo holds the general documentation and the one html page everything starts from; the code lives in the other repos of the `trt-os` organisation.
@@ -6,7 +6,7 @@ Unix-like OS inside Chromium: a JS kernel, C compiled to wasm for userland, a ca
 ## Repositories
 | repo | what |
 |---|---|
-| `trtos` | this overview, `boot/index.html`, `tools/serve.py` |
+| `trtos-pages` | this overview, `boot/index.html`, `tools/serve.py`, and the GitHub Pages entry (`index.html`, `sw.js`). It replaces `trtos`, which is archived |
 | `trtos-abi` | syscall numbers, errno, constants; generates the C header and the JS constants |
 | `trtos-sdk` | headers every C program shares, `libtrtos_gfx` and the font, the compile flags |
 | `trtui` | the GUI toolkit `libtrtos_trtui` |
@@ -25,8 +25,10 @@ The page never changes (it has no CSS: the display driver styles its own canvas)
 - `?trtos_reset` deletes the stub. This is how to reinstall boot scripts, and the way out if a stub loops forever.
 What the stub and the other boot scripts do: the `trtos-boot` repo.
 
-## Hosting (`tools/serve.py`)
-Needs localhost or HTTPS plus headers `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`. `python3 tools/serve.py [port]` serves `boot/` on localhost with them.
+## Hosting
+Needs localhost or HTTPS plus headers `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp` (the kernel refuses to start without cross-origin isolation).
+- Local: `python3 tools/serve.py [port]` serves `boot/` on localhost with the headers.
+- GitHub Pages, https://trt-os.github.io/trtos-pages/ (publishes the root of `main`, no build): Pages cannot send headers, so `sw.js` adds them. `index.html` registers `sw.js` and reloads once; from then on `sw.js` answers the site root with the unmodified `boot/index.html` and adds both headers to every same-origin response. The URL stays the site root, so `?trtos_reset` and `?trtos_menu` work as usual. Opening `boot/index.html` by its own URL only gets the headers once the worker is installed. If the worker is blocked, `index.html` shows an error after two tries. `.nojekyll` turns Jekyll off.
 
 ## Conventions (all repos)
 - Anything global (IDB names, message types, element ids, URL params, window events, C imports/exports, macros) starts with `trtos_` / `TRTOS_`; applications such as `calc_gui`, `trt-browse` and `trt-edit` have no prefix. Prefer no globals at all.

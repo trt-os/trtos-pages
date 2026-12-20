@@ -1,0 +1,21 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>trtos</title>
+<p>Starting trtos…</p>
+<script>
+// Entry point on GitHub Pages. Registers sw.js (see there), then reloads: the reload is answered by the worker with
+// boot/index.html. Gives up after two tries within 10 s, e.g. when the worker is blocked or never takes over.
+(async () => {
+  const p = document.querySelector('p');
+  try {
+    if (!navigator.serviceWorker) throw Error('service workers are unavailable (they need HTTPS and must not be blocked)');
+    const last = JSON.parse(sessionStorage.getItem('trtos_pages_try') || '{}');
+    const tries = Date.now() - last.t < 10000 ? last.n : 0;
+    if (tries >= 2) throw Error('the service worker did not take over after reloading');
+    sessionStorage.setItem('trtos_pages_try', JSON.stringify({ n: tries + 1, t: Date.now() }));
+    await navigator.serviceWorker.register('sw.js');
+    await navigator.serviceWorker.ready;
+    location.reload();
+  } catch (e) { p.textContent = 'trtos could not start: ' + e.message; }
+})();
+</script>
