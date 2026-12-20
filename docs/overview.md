@@ -27,7 +27,7 @@ What the stub and the other boot scripts do: the `trtos-boot` repo.
 
 ## Hosting
 Needs localhost or HTTPS plus headers `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp` (the kernel refuses to start without cross-origin isolation).
-- Local: `python3 tools/serve.py [port]` serves `boot/` on localhost with the headers.
+- Local: `python3 tools/serve.py [port]` serves `boot/` on localhost with the headers, and a locally built package pool at `/pool/` (packages: `packages.md`).
 - GitHub Pages, https://trt-os.github.io/trtos-pages/ (publishes the root of `main`, no build): Pages cannot send headers, so `sw.js` adds them. `index.html` registers `sw.js` and reloads once; from then on `sw.js` answers the site root with the unmodified `boot/index.html` and adds both headers to every same-origin response. The URL stays the site root, so `?trtos_reset` and `?trtos_menu` work as usual. Opening `boot/index.html` by its own URL only gets the headers once the worker is installed. If the worker is blocked, `index.html` shows an error after two tries. `.nojekyll` turns Jekyll off.
 
 ## Conventions (all repos)

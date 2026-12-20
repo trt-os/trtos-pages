@@ -1,0 +1,38 @@
+# Builds the whole site (entry files, boot/ and the package pool made from the packages' release assets) and deploys it
+# with the Pages artifact flow. Needs Settings > Pages > Source = "GitHub Actions". Until that is switched, this runs only
+# by hand (workflow_dispatch) and Pages keeps publishing the root of main. A package repo can trigger a redeploy with a
+# repository_dispatch event of type package-released.
+name: pages
+on:
+  workflow_dispatch:
+  repository_dispatch:
+    types: [package-released]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 tools/test_trtp.py
+          python3 tools/test_pool.py
+          mkdir _site
+          cp -r index.html sw.js .nojekyll boot _site/
+          python3 tools/mkpool.py --releases --out _site/pool
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

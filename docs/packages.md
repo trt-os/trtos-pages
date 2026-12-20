@@ -1,7 +1,7 @@
-covers: `tools/trtp.py` `tools/test_trtp.py` `tools/mkpool.py` `tools/test_pool.py` `base.list` `packages.list`
+covers: `tools/trtp.py` `tools/test_trtp.py` `tools/mkpool.py` `tools/test_pool.py` `base.list` `packages.list` `.github/workflows/pages.yml`
 
 # Packages (.trtp)
-Design: no scripts, so a package is only files. Not implemented yet: the CI deploy of the pool, the boot-menu installer and the `trtp` command inside the OS. `tools/trtp.py` is the reference for what a valid package is, and the installers must accept and refuse exactly what it does.
+Design: no scripts, so a package is only files. Not implemented yet: the boot-menu installer and the `trtp` command inside the OS. `tools/trtp.py` is the reference for what a valid package is, and the installers must accept and refuse exactly what it does.
 
 ## File format
 `NAME-VERSION.trtp` is an uncompressed tar with exactly two regular files, in this order:
@@ -23,3 +23,7 @@ The pool is the package repository, published at https://trt-os.github.io/trtos-
 - `base.list`: what the boot menu's install entry installs, one `NAME VERSION SHA256` per line. The sha256 is what makes an install reproducible; HTTPS only protects the transfer.
 
 Sources: `tools/mkpool.py --from DIR` takes the `.trtp` files in a directory (local development), `--releases` takes the `.trtp` release assets of every repo listed in `packages.list` (one `owner/repo` per line; set `GH_TOKEN`, anonymous API calls are rate limited). Every package is checked with `tools/trtp.py` and must be named `NAME-VERSION.trtp`. The tracked `base.list` in the root of this repo holds only `NAME VERSION` lines (the source of truth for the base system); the build adds the hashes and fails when a listed version is not in the pool. An existing output directory is replaced, but only if it is empty or already a pool. `tools/test_pool.py` tests all of this.
+
+## Publishing
+Locally: `python3 tools/mkpool.py --from DIR` writes `pool/` (untracked) and `python3 tools/serve.py` serves it at http://localhost:8000/pool/ next to `boot/`.
+On GitHub, `.github/workflows/pages.yml` runs the two test files, copies the entry files and `boot/` into `_site`, builds `_site/pool` from the release assets and deploys `_site` with the Pages artifact flow, so a deploy always replaces the whole site and the pool is rebuilt from every release asset, old versions included. It needs the repo's Pages source set to "GitHub Actions"; until then it only runs by hand and Pages still publishes the root of `main` without a pool. A package repo can trigger a redeploy with a `repository_dispatch` event of type `package-released`.
