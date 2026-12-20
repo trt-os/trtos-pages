@@ -72,7 +72,7 @@ def members(path):
         blob = outer.extractfile("data").read()
     if blob[:2] == b"\x1f\x8b":
         blob = gzip.decompress(blob)
-    links, seen = set(), set()
+    links, seen = set(), {}
     with tarfile.open(fileobj=io.BytesIO(blob), mode="r:") as inner:
         for ti in inner:
             n = ti.name.rstrip("/")
@@ -84,9 +84,9 @@ def members(path):
             for i in range(1, len(parts)):
                 if "/".join(parts[:i]) in links:
                     raise PackageError(f"{n}: goes through the symlink {'/'.join(parts[:i])}")
-            if n in seen and not ti.isdir():
-                raise PackageError(f"{n}: listed twice")
-            seen.add(n)
+            if n in seen and not (ti.isdir() and seen[n]):
+                raise PackageError(f"{n}: listed twice")  # two directories of the same name are fine
+            seen[n] = ti.isdir()
             if ti.issym():
                 links.add(n)
             yield n, ti

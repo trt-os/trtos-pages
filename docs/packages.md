@@ -11,7 +11,7 @@ Design: no scripts, so a package is only files. Not implemented yet: the boot-me
 `early: true` means the files go straight to OPFS instead of into the root image. It is for what is needed before the image can be mounted (the kernel core and the filesystem code). A package that needs both is split in two.
 
 ## Rules for `data` (it is untrusted: it is the whole attack surface)
-Entries are regular files, directories and symlinks only (no hard links, devices, fifos). Paths are relative, with no empty, `.` or `..` part. No entry may lie below a symlink of the same package, and a file is not listed twice. Installers must also refuse to write through a symlink already on disk and to overwrite a file that belongs to another package. Owners are not stored (everything is root for now); modes are.
+Entries are regular files, directories and symlinks only (no hard links, devices, fifos). Paths are relative, with no empty, `.` or `..` part. No entry may lie below a symlink of the same package, and no path is listed twice (two directories of the same name are fine). Installers must also refuse to write through a symlink already on disk and to overwrite a file that belongs to another package. Owners are not stored (everything is root for now); modes are.
 
 ## tools/trtp.py
 `trtp.py pack SRC NAME VERSION [--early] [-o OUT]` builds a package from a directory tree (reproducible: sorted, mtime 0, same bytes every time) and checks it. `info`, `list` and `check` read one. As a module: `pack`, `check` (returns the meta), `members` (the validated entries of `data`). `tools/test_trtp.py` runs the round trip and every rejection rule.
