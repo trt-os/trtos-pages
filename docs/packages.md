@@ -1,7 +1,7 @@
-covers: `tools/trtp.py` `tools/test_trtp.py`
+covers: `tools/trtp.py` `tools/test_trtp.py` `tools/mkpool.py` `tools/test_pool.py` `base.list` `packages.list`
 
 # Packages (.trtp)
-Design: no scripts, so a package is only files. Not implemented yet: the pool builder, the boot-menu installer and the `trtp` command inside the OS. Today only `tools/trtp.py` exists; it is the reference for what a valid package is, and the installers must accept and refuse exactly what it does.
+Design: no scripts, so a package is only files. Not implemented yet: the CI deploy of the pool, the boot-menu installer and the `trtp` command inside the OS. `tools/trtp.py` is the reference for what a valid package is, and the installers must accept and refuse exactly what it does.
 
 ## File format
 `NAME-VERSION.trtp` is an uncompressed tar with exactly two regular files, in this order:
@@ -15,3 +15,11 @@ Entries are regular files, directories and symlinks only (no hard links, devices
 
 ## tools/trtp.py
 `trtp.py pack SRC NAME VERSION [--early] [-o OUT]` builds a package from a directory tree (reproducible: sorted, mtime 0, same bytes every time) and checks it. `info`, `list` and `check` read one. As a module: `pack`, `check` (returns the meta), `members` (the validated entries of `data`). `tools/test_trtp.py` runs the round trip and every rejection rule.
+
+## The pool
+The pool is the package repository, published at https://trt-os.github.io/trtos-pages/pool/ . It is a build output and is never committed (`pool/` is in `.gitignore`); `tools/mkpool.py` builds it. Layout:
+- `NAME-VERSION.trtp`: the packages. A file is never overwritten with other content, so caches cannot serve a stale one.
+- `index.json`: `{"format": 1, "packages": {NAME: {VERSION: {"file", "sha256", "size", "early"?}}}}`, every version in the pool.
+- `base.list`: what the boot menu's install entry installs, one `NAME VERSION SHA256` per line. The sha256 is what makes an install reproducible; HTTPS only protects the transfer.
+
+Sources: `tools/mkpool.py --from DIR` takes the `.trtp` files in a directory (local development), `--releases` takes the `.trtp` release assets of every repo listed in `packages.list` (one `owner/repo` per line; set `GH_TOKEN`, anonymous API calls are rate limited). Every package is checked with `tools/trtp.py` and must be named `NAME-VERSION.trtp`. The tracked `base.list` in the root of this repo holds only `NAME VERSION` lines (the source of truth for the base system); the build adds the hashes and fails when a listed version is not in the pool. An existing output directory is replaced, but only if it is empty or already a pool. `tools/test_pool.py` tests all of this.

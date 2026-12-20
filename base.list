@@ -1,0 +1,1 @@
+# The base system: 'name version' per line; mkpool adds the sha256 and fails when a listed version is missing.
