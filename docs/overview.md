@@ -13,7 +13,7 @@ Unix-like OS inside Chromium: a JS kernel, C compiled to wasm for userland, a ca
 | `trtos-kernel` | the kernel, the filesystem, the dynamic linker, init |
 | `trtos-boot` | the boot scripts the page runs (not part of the OS) |
 | `trtos-wm` | window manager, panel and menu |
-| `trt-browse`, `trt-edit`, `calc_gui`, `trtos_hello`, `trtui-demo` | applications, one repo each (`trtui-demo` is the tour of the toolkit) |
+| `trt-browse`, `trt-edit`, `trt-term`, `termdemo`, `calc_gui`, `trtos_hello`, `trtui-demo` | applications, one repo each (`trtui-demo` is the tour of the toolkit; `trt-term` is the terminal emulator and runs `termdemo`, a command line program that shows what a terminal can do) |
 | `trtos-image` | pins every repo above as a submodule, builds the boot tar and the rootfs tar, holds the whole-system tests |
 
 Each repo has `main` (finished work) and `dev` (unfinished work). A change that crosses repos is finished when `trtos-image` pins the new commits and its tests pass.
@@ -31,7 +31,7 @@ Needs localhost or HTTPS plus headers `Cross-Origin-Opener-Policy: same-origin` 
 - GitHub Pages, https://trt-os.github.io/trtos-pages/ (publishes the root of `main`, no build): Pages cannot send headers, so `sw.js` adds them. `index.html` registers `sw.js` and reloads once; from then on `sw.js` answers the site root with the unmodified `boot/index.html` and adds both headers to every same-origin response. The URL stays the site root, so `?trtos_reset` and `?trtos_menu` work as usual. Opening `boot/index.html` by its own URL only gets the headers once the worker is installed. If the worker is blocked, `index.html` shows an error after two tries. `.nojekyll` turns Jekyll off.
 
 ## Conventions (all repos)
-- Anything global (IDB names, message types, element ids, URL params, window events, C imports/exports, macros) starts with `trtos_` / `TRTOS_`; applications such as `calc_gui`, `trt-browse` and `trt-edit` have no prefix. Prefer no globals at all.
+- Anything global (IDB names, message types, element ids, URL params, window events, C imports/exports, macros) starts with `trtos_` / `TRTOS_`; applications such as `calc_gui`, `trt-browse`, `trt-edit` and `trt-term` have no prefix. Prefer no globals at all.
 - Library-based: split by responsibility, no large files, no pointlessly tiny ones.
 - Stored scripts have no `import`: each file is the body of an async function with one argument, returning its exports.
 - Docs never go stale: a change is finished only when the docs it affects are updated in the same commit. Each doc starts with a `covers:` line and `tools/check_docs.py` (an identical copy in every repo, run as a pre-commit hook) fails when a file is not covered.
