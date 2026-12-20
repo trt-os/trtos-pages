@@ -24,12 +24,15 @@ The project is entirely AI-written and AI-maintained. Code need only be clear to
 | files, mounts, on-disk format | `docs/fs.md` |
 | syscall numbers, errno, constants | `docs/abi.md` |
 | programs, init, rootfs layout | `docs/userland.md` |
-| window manager, window protocol, GUI clients | `docs/wm.md` |
+| window manager, window protocol | `docs/wm.md` |
+| GUI toolkit (`trtos_trtui`), shared graphics library | `docs/trtui.md` |
 
 ## Commands
     git config core.hooksPath tools/hooks   # once per clone
     python3 tools/build.py                  # dist/*.tar (clang + wasm-ld + node)
     node tools/test_fs.mjs                  # filesystem unit + crash tests
+    node tools/test_browse.mjs              # trt-browse end to end, no browser (after build.py)
+    node tools/test_edit.mjs                # trt-edit end to end, no browser (after build.py)
     python3 tools/serve.py                  # http://localhost:8000/
     python3 tools/test_boot.py              # end to end (python playwright + chromium)
     python3 tools/check_docs.py
