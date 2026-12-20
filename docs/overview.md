@@ -13,7 +13,7 @@ Unix-like OS inside Chromium: a JS kernel, C compiled to wasm for userland, a ca
 | `trtos-kernel` | the kernel, the filesystem, the dynamic linker, init |
 | `trtos-boot` | the boot scripts the page runs (not part of the OS) |
 | `trtos-wm` | window manager, panel and menu |
-| `trt-browse`, `trt-edit`, `calc_gui`, `trtos_hello` | applications, one repo each |
+| `trt-browse`, `trt-edit`, `calc_gui`, `trtos_hello`, `trtui-demo` | applications, one repo each (`trtui-demo` is the tour of the toolkit) |
 | `trtos-image` | pins every repo above as a submodule, builds the boot tar and the rootfs tar, holds the whole-system tests |
 
 Each repo has `main` (finished work) and `dev` (unfinished work). A change that crosses repos is finished when `trtos-image` pins the new commits and its tests pass.
